@@ -70,6 +70,29 @@ docker compose --profile tools run --rm osint-tools theHarvester -d <domaine> -b
 
 Depuis ce conteneur, MISP est joignable à `https://misp-nginx:8443` (variable `MISP_URL`, certificat non vérifié via `MISP_VERIFY_SSL=false`), pas à `localhost:8443`.
 
+## OpenCTI
+
+**Instance utilisée.** L'OpenCTI mutualisé du module (même adresse que `OLLAMA_URL`), avec le compte de notre groupe. Nous ne lançons pas d'OpenCTI en local.
+
+**Ce qui est importé.** L'événement MISP n° 2117 « Honeypot Cowrie — 2026-11-03 », publié puis exporté en STIX 2.1 avec `tools/misp-vers-opencti.py`. Il arrive dans OpenCTI sous forme de *report*, nommé « Groupe 06 — Honeypot Cowrie — 2026-11-03 ». Le fichier exporté contient 35 adresses IP, 13 empreintes SHA-256 et 13 URL (61 observables et 61 indicateurs). Ces données proviennent en grande partie de l'échantillon synthétique fourni avec le TP.
+
+**Ce que le script retire ou renomme, et pourquoi.**
+
+| Objet | Action | Raison | Ce qui se perd |
+|---|---|---|---|
+| Définition de marquage TLP:GREEN (1) | Retirée, référence conservée | Un compte non administrateur ne peut pas la recréer | Rien pour ce marquage standard, déjà connu d'OpenCTI |
+| Phases de kill chain `misp-category` (61) | Retirées | Création réservée aux administrateurs ; ce n'est pas une vraie kill chain | Le classement structuré par catégorie |
+| Objets `network-traffic` (35) | Remplacés par l'adresse IP référencée | OpenCTI 6.9.29 refuse de les recréer quand l'adresse existe déjà, et le conteneur échoue à son tour | La connexion en tant qu'observable (sens, et port le cas échéant) |
+| Organisation auteure (1) | Renommée « Groupe 06 (IT320) » | Les noms par défaut identiques feraient fusionner les auteurs | Le nom d'origine dans MISP |
+| *Report* (1) | Nom préfixé « Groupe 06 — » | Les événements de même nom et de même date fusionneraient | Le titre exact d'origine |
+
+**Ce qui se perd à la conversion.**
+
+- La description structurée des connexions. Le sens reste toutefois lisible dans le motif des indicateurs d'IP (`network-traffic:src_ref`), et notre événement ne contenait pas d'attribut de port.
+- La catégorie MISP comme kill chain. Elle reste disponible dans le label `misp:category`.
+- La forme des tags : `tlp:green` devient un marquage porté par le *report*, `source:honeypot` un simple label.
+- Les identifiants tentés sur le honeypot sont absents de notre export. La cause probable, décrite dans `tools/cowrie-to-misp.py`, est que MISP a ignoré les objets `credential` à la création de l'événement : ce ne serait pas une perte due à la conversion.
+
 ## Clés API
 
 | Service | Variable `.env` | Obtention | Nécessaire pour |

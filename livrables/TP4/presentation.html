@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT320 — Plateforme mini-CERT — Groupe 06</title>
+<style>
+  :root { --dark:#13212e; --light:#f6f7f4; --blue:#1f6fb2; --orange:#b04e12; --soft:#4a5a68; --line:#cfd8df; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#0b131b; font-family:Inter, "Segoe UI", Arial, sans-serif; color:var(--dark); overflow:hidden; }
+  #deck { position:fixed; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center; }
+  section { display:none; position:absolute; inset:0; padding:80px 96px; background:var(--light); }
+  section.on { display:block; }
+  h1 { font-size:96px; line-height:1.1; }
+  h2 { font-size:60px; line-height:1.2; margin-bottom:40px; }
+  h3 { font-size:34px; margin-bottom:12px; }
+  p, li, td, th { font-size:30px; line-height:1.5; }
+  ul { padding-left:36px; }
+  li { margin-bottom:12px; }
+  code { font-family:"JetBrains Mono", "DejaVu Sans Mono", monospace; font-size:.88em; }
+  .cover { background:var(--dark); color:var(--light); }
+  .cover.on { display:flex; flex-direction:column; justify-content:center; gap:32px; }
+  .cover p { font-size:36px; color:#b9cbd9; }
+  .tag { color:var(--blue); font-weight:700; font-size:26px; margin-bottom:8px; }
+  .row { display:flex; gap:32px; }
+  .card { flex:1; background:#fff; border:2px solid var(--line); border-radius:16px; padding:32px; }
+  .flow { display:flex; align-items:stretch; gap:14px; margin-bottom:48px; }
+  .step { flex:1; background:#fff; border:2px solid var(--line); border-top:8px solid var(--blue); border-radius:12px; padding:20px; }
+  .step b { display:block; font-size:28px; }
+  .step span { font-size:24px; color:var(--soft); }
+  .step.check { border-top-color:var(--orange); }
+  .arrow { align-self:center; font-size:36px; color:var(--soft); }
+  .big { font-size:88px; font-weight:700; color:var(--blue); line-height:1.1; }
+  .key { margin-top:40px; padding:24px 32px; background:#fbeee4; border-left:10px solid var(--orange); border-radius:8px; }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  th, td { text-align:left; padding:18px 24px; border-bottom:2px solid var(--line); }
+  th { background:#e4ecf2; }
+  .bad { color:var(--orange); font-weight:700; }
+  aside { display:none; position:absolute; left:0; right:0; bottom:0; padding:24px 96px; background:rgba(11,19,27,.95); color:#fff; font-size:26px; line-height:1.5; }
+  body.notes aside { display:block; }
+  #num { position:fixed; right:16px; bottom:10px; color:#8aa0b2; font-size:14px; }
+  svg { display:block; }
+  svg text { font-family:Inter, "Segoe UI", Arial, sans-serif; fill:var(--dark); }
+  svg .t { font-size:24px; font-weight:700; }
+  svg .s { font-size:18px; fill:var(--soft); }
+  svg .box { fill:#fff; stroke:#9fb0bd; stroke-width:2; }
+  svg .main { fill:#dcebf7; stroke:var(--blue); stroke-width:3; }
+  svg .remote { fill:#fbeee4; stroke:var(--orange); stroke-width:2; }
+  svg .zone { fill:#e9eef2; stroke:#7d909f; stroke-width:2; stroke-dasharray:10 8; }
+  svg .ln { fill:none; stroke:#34495a; stroke-width:3; marker-end:url(#fin); }
+  svg .both { marker-start:url(#debut); }
+  @media print {
+    @page { size:1920px 1080px; margin:0; }
+    body { overflow:visible; background:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #deck { position:static; transform:none !important; height:auto; }
+    section, .cover.on { position:relative; width:1920px; height:1080px; break-after:page; overflow:hidden; }
+    section { display:block; }
+    section.cover { display:flex; flex-direction:column; justify-content:center; gap:32px; }
+    aside, body.notes aside, #num { display:none; }
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="cover">
+  <p>IT320 · OSINT et Cyber Threat Intelligence · ENSEIRB-MATMECA</p>
+  <h1>Notre plateforme mini-CERT</h1>
+  <p>Collecter, vérifier, partager et relier le renseignement sur les menaces</p>
+  <p>Groupe 06 · TP 4</p>
+  <aside>Démo : 7 minutes, puis 3 minutes de questions. Touche N : afficher ou masquer les notes.</aside>
+</section>
+
+<section>
+  <h2>1. L’infrastructure</h2>
+  <svg width="1728" height="830" viewBox="0 0 1728 830" role="img" aria-label="Schéma : les sources alimentent MISP directement, par un script ou par des workflows n8n qui interrogent Ollama ; MISP est exporté vers OpenCTI ; les alertes sur les membres arrivent dans Mailpit.">
+    <defs>
+      <marker id="fin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34495a"/></marker>
+      <marker id="debut" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M10 0L0 5L10 10z" fill="#34495a"/></marker>
+    </defs>
+
+    <rect class="zone" x="390" y="2" width="900" height="826" rx="18"/>
+    <text class="t" x="412" y="36">Poste du groupe · Docker</text>
+
+    <!-- Sources -->
+    <rect class="box" x="2" y="65" width="328" height="90" rx="10"/>
+    <text class="t" x="20" y="103">Cowrie</text><text class="s" x="20" y="133">Honeypot SSH · port 2222</text>
+    <rect class="box" x="2" y="170" width="328" height="90" rx="10"/>
+    <text class="t" x="20" y="208">Flux publics</text><text class="s" x="20" y="238">CIRCL, Botvrij, Feodo…</text>
+    <rect class="box" x="2" y="335" width="328" height="90" rx="10"/>
+    <text class="t" x="20" y="373">CERT-FR</text><text class="s" x="20" y="403">Alertes (RSS ou fichiers de test)</text>
+    <rect class="box" x="2" y="460" width="328" height="90" rx="10"/>
+    <text class="t" x="20" y="498">ransomware.live</text><text class="s" x="20" y="528">API ou copie figée</text>
+    <rect class="box" x="2" y="585" width="328" height="90" rx="10"/>
+    <text class="t" x="20" y="623">Rapport SILEX-7</text><text class="s" x="20" y="653">Acteur fictif</text>
+
+    <!-- Script et n8n -->
+    <rect class="box" x="440" y="65" width="380" height="90" rx="10"/>
+    <text class="t" x="460" y="103">cowrie-to-misp.py</text><text class="s" x="460" y="133">Conteneur osint-tools</text>
+    <rect class="main" x="440" y="270" width="380" height="430" rx="14"/>
+    <text class="t" x="460" y="308">n8n · 3 workflows · :5678</text>
+    <rect class="box" x="460" y="335" width="340" height="90" rx="10"/>
+    <text class="t" x="478" y="373">certfr-ollama-misp</text><text class="s" x="478" y="403">Extraction + validation</text>
+    <rect class="box" x="460" y="460" width="340" height="90" rx="10"/>
+    <text class="t" x="478" y="498">ransomware-watch</text><text class="s" x="478" y="528">Filtre + résumé + validation</text>
+    <rect class="box" x="460" y="585" width="340" height="90" rx="10"/>
+    <text class="t" x="478" y="623">rapport-vers-regles</text><text class="s" x="478" y="653">YARA, Sigma, ATT&amp;CK</text>
+
+    <!-- Plateforme et sorties -->
+    <rect class="main" x="930" y="60" width="320" height="500" rx="14"/>
+    <text class="t" x="1090" y="290" text-anchor="middle" style="font-size:44px">MISP</text>
+    <text class="s" x="1090" y="335" text-anchor="middle">Événements et indicateurs</text>
+    <text class="s" x="1090" y="365" text-anchor="middle">https://localhost:8443</text>
+    <rect class="box" x="930" y="640" width="320" height="90" rx="10"/>
+    <text class="t" x="950" y="678">Mailpit · :8025</text><text class="s" x="950" y="708">Alertes mail de test</text>
+
+    <!-- Services distants -->
+    <text class="t" x="1400" y="180">Services mutualisés</text>
+    <rect class="remote" x="1400" y="200" width="326" height="220" rx="14"/>
+    <text class="t" x="1422" y="260" style="font-size:36px">OpenCTI</text>
+    <text class="s" x="1422" y="310">Reports et indicateurs</text>
+    <text class="s" x="1422" y="342">Graphe MITRE ATT&amp;CK</text>
+    <text class="s" x="1422" y="374">Partagé entre les groupes</text>
+    <rect class="remote" x="1400" y="735" width="326" height="90" rx="10"/>
+    <text class="t" x="1422" y="773">Ollama</text><text class="s" x="1422" y="803">LLM qwen2.5:7b-instruct</text>
+
+    <!-- Flux -->
+    <path class="ln" d="M330 110H438"/>
+    <path class="ln" d="M820 110H928"/>
+    <path class="ln" d="M330 215H928"/>
+    <path class="ln" d="M330 380H458"/>
+    <path class="ln" d="M800 380H928"/>
+    <path class="ln" d="M330 505H458"/>
+    <path class="ln" d="M800 495H928"/>
+    <path class="ln" d="M330 630H458"/>
+    <path class="ln" d="M800 525H875V685H928"/>
+    <text class="s" x="884" y="620">membre</text>
+    <path class="ln both" d="M630 702V780H1398"/>
+    <text class="s" x="960" y="767">prompt → réponse JSON</text>
+    <path class="ln" d="M1250 310H1398"/>
+    <text class="s" x="1325" y="292" text-anchor="middle">STIX 2.1</text>
+    <text class="s" x="1325" y="342" text-anchor="middle">import manuel</text>
+  </svg>
+  <aside>30 secondes. Les sources à gauche ; n8n et les scripts les traitent ; MISP stocke et partage les indicateurs ; OpenCTI les relie à la connaissance. Le LLM est distant et ses réponses sont contrôlées. rapport-vers-regles écrit ses fichiers dans out/ia, pas dans MISP.</aside>
+</section>
+
+<section>
+  <h2>2. Une source en direct : le honeypot</h2>
+  <div class="flow">
+    <div class="step"><b>Connexion SSH</b><span>Cowrie simule un serveur</span></div><div class="arrow">→</div>
+    <div class="step"><b>Journal JSON</b><span>IP, identifiants, fichiers</span></div><div class="arrow">→</div>
+    <div class="step"><b>Script Python</b><span>cowrie-to-misp.py</span></div><div class="arrow">→</div>
+    <div class="step"><b>Événement MISP</b><span>tlp:green, source:honeypot</span></div>
+  </div>
+  <div class="row">
+    <div class="card"><p class="big">35</p><p>adresses IP sources</p></div>
+    <div class="card"><p class="big">13</p><p>empreintes SHA-256</p></div>
+    <div class="card"><p class="big">13</p><p>URL de téléchargement</p></div>
+  </div>
+  <div class="key"><p><b>Limite :</b> les données viennent surtout d’un échantillon synthétique. Ce ne sont pas de vrais attaquants.</p></div>
+  <aside>1 minute. En direct : ssh -p 2222 root@localhost, puis docker compose --profile tools run --rm osint-tools cowrie-to-misp.py (crée un nouvel événement). Secours : montrer l’événement 2117 « Honeypot Cowrie » (61 attributs).</aside>
+</section>
+
+<section>
+  <h2>3. CERT-FR → Ollama → MISP</h2>
+  <div class="flow">
+    <div class="step"><b>Alerte</b><span>RSS ou fichier de test</span></div><div class="arrow">→</div>
+    <div class="step"><b>Ollama</b><span>CVE, indicateurs, résumé, TLP</span></div><div class="arrow">→</div>
+    <div class="step check"><b>Validation</b><span>Contrôle de la réponse</span></div><div class="arrow">→</div>
+    <div class="step"><b>MISP</b><span>workflow:ia-non-verifie</span></div>
+  </div>
+  <div class="row">
+    <div class="card">
+      <h3>Ce que la validation rejette</h3>
+      <ul>
+        <li>Une réponse qui n’est pas du JSON</li>
+        <li>Une CVE mal formée</li>
+        <li>Une CVE ou un indicateur absent du texte source</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Les autres protections</h3>
+      <ul>
+        <li>TLP inconnu remplacé par <code>amber</code></li>
+        <li>Indicateurs non activés pour la détection</li>
+        <li>Relecture humaine avant usage</li>
+      </ul>
+    </div>
+  </div>
+  <div class="key"><p>La littéralité bloque les valeurs inventées, mais ne prouve pas que le résumé est juste.</p></div>
+  <aside>1 min 15. L’énoncé demande de montrer un rejet. À préparer et tester avant la démo : par exemple inclure l’alerte piégée (INCLURE_PIEGEE = true dans le nœud Lecture fichiers test) et vérifier ce qui est rejeté. Secours : historique Executions de n8n.</aside>
+</section>
+
+<section>
+  <h2>4. Règles de détection testées</h2>
+  <table>
+    <tr><th>Règle</th><th>Écrite par</th><th>Détection</th><th>Faux positifs</th><th>Constat</th></tr>
+    <tr><td>YARA LoaderX</td><td>Humain</td><td>1 / 1</td><td>0</td><td>Exige 3 chaînes sur 4</td></tr>
+    <tr><td>YARA LoaderX</td><td>IA</td><td>1 / 1</td><td>0</td><td class="bad">Une seule chaîne suffit</td></tr>
+    <tr><td>Sigma PowerShell</td><td>Humain</td><td>1 / 1</td><td>0</td><td>Utilisable après relecture</td></tr>
+    <tr><td>Sigma PowerShell</td><td>IA</td><td class="bad">0 détection</td><td>0</td><td class="bad">Compile mais ne détecte rien</td></tr>
+  </table>
+  <div class="key"><p>Une règle qui compile n’est pas forcément une règle qui détecte : il faut la tester.</p></div>
+  <aside>1 minute. YARA testée sur data/samples et sur environ 60 fichiers sains. La règle Sigma humaine a été testée sur powershell-encode.jsonl et le corpus bénin ; celle de l’IA sur les 3 journaux malveillants, dont le fichier PowerShell, qu’elle manque aussi.</aside>
+</section>
+
+<section>
+  <h2>5. Surveillance ransomware</h2>
+  <div class="flow">
+    <div class="step"><b>Collecte</b><span>Toutes les 6 h</span></div><div class="arrow">→</div>
+    <div class="step"><b>Filtre</b><span>Membre, ou secteur et pays</span></div><div class="arrow">→</div>
+    <div class="step"><b>Ollama</b><span>3 lignes et priorité</span></div><div class="arrow">→</div>
+    <div class="step check"><b>Validation</b><span>Noms présents dans la source</span></div><div class="arrow">→</div>
+    <div class="step"><b>MISP</b><span>victim, galaxie, tags</span></div><div class="arrow">→</div>
+    <div class="step"><b>Mail</b><span>Membres uniquement</span></div>
+  </div>
+  <div class="row">
+    <div class="card"><p class="big">40</p><p>victimes dans la copie figée</p></div>
+    <div class="card"><p class="big">5</p><p>retenues (Manufacturing, FR, ou membre)</p></div>
+    <div class="card"><p class="big">3</p><p>membres : PME Fictive SAS, Atelier Girondin de Mécanique, Logistique du Sud-Ouest</p></div>
+  </div>
+  <div class="key"><p>Les données publiées par des attaquants sont traitées comme non fiables.</p></div>
+  <aside>1 min 15. Lancer « Exécution manuelle (copie figée) », ouvrir un événement MISP d’un membre, puis http://localhost:8025. Les 2 non-membres retenus : Forges de Lorraine SA et Tessile Veneto SRL. Au plus 3 mails, selon les rejets de la validation.</aside>
+</section>
+
+<section>
+  <h2>6. De MISP à OpenCTI</h2>
+  <div class="flow">
+    <div class="step"><b>Événement 2117</b><span>Publié dans MISP</span></div><div class="arrow">→</div>
+    <div class="step check"><b>misp-vers-opencti.py</b><span>Export STIX et nettoyage</span></div><div class="arrow">→</div>
+    <div class="step"><b>Workbench</b><span>Relecture avant import</span></div><div class="arrow">→</div>
+    <div class="step"><b>Report Groupe 06</b><span>61 indicateurs, TLP:GREEN</span></div>
+  </div>
+  <div class="row">
+    <div class="card">
+      <h3>Relié à la connaissance</h3>
+      <p>Indicateur IP <b>— indicates →</b> T1110.001<br><span style="color:var(--soft)">Password Guessing</span></p>
+      <p style="margin-top:20px">SILEX-7 <b>— uses →</b> technique citée dans son rapport</p>
+    </div>
+    <div class="card">
+      <h3>Ce que nous avons appris</h3>
+      <ul>
+        <li>MISP porte et partage les indicateurs</li>
+        <li>OpenCTI relie les connaissances</li>
+        <li>La même IP chez 6 groupes vient du même échantillon</li>
+      </ul>
+    </div>
+  </div>
+  <div class="key"><p>Une technique commune n’est pas une attribution : rien ne relie nos IP à SILEX-7.</p></div>
+  <aside>1 minute. Montrer le report, puis la vue Knowledge de T1110.001. Vérifier avant la démo que les deux relations existent. Le script retire le marquage TLP (référence gardée), les kill chains misp-category et les objets network-traffic ; il renomme l’auteur et le report. Secours : captures d’écran.</aside>
+</section>
+
+<section>
+  <h2>7. Nos mesures sur le LLM</h2>
+  <table>
+    <tr><th>Tâche</th><th>Résultat du LLM</th><th>Temps</th></tr>
+    <tr><td>Extraction CERT-FR (3 alertes, 6 CVE, 12 indicateurs)</td><td>Précision 100 %, rappel 100 %</td><td>≈ 5 s par alerte</td></tr>
+    <tr><td>Mapping ATT&amp;CK (liste fermée)</td><td>8 techniques sur 8, aucune inventée</td><td>25,4 s</td></tr>
+    <tr><td>Règle YARA</td><td>Détecte, mais condition trop permissive</td><td>7,5 s</td></tr>
+    <tr><td>Règle Sigma</td><td class="bad">Ne détecte rien</td><td>9,4 s</td></tr>
+  </table>
+  <div class="row" style="margin-top:40px">
+    <div class="card"><h3>Réussit</h3><p>Extraire et classer rapidement, proposer une première ébauche.</p></div>
+    <div class="card"><h3>Rate</h3><p>Écrire une règle de détection fiable sans correction.</p></div>
+    <div class="card"><h3>Contrôles</h3><p>Validation, tag « IA non vérifié », tests, relecture humaine.</p></div>
+  </div>
+  <aside>45 secondes. Petit jeu de données synthétiques : ces chiffres ne se généralisent pas. Sur l’extraction, les expressions régulières obtiennent aussi 100 %.</aside>
+</section>
+
+<section>
+  <h2>8. Ce que nous ferions différemment</h2>
+  <div class="card" style="margin-bottom:32px">
+    <h3>Tester automatiquement les règles générées</h3>
+    <p>Compiler et exécuter chaque règle dans n8n ; n’accepter que celles qui détectent, sans faux négatif ni faux positif.</p>
+  </div>
+  <div class="card">
+    <h3>Calculer la priorité dans le code</h3>
+    <p>Pour la veille ransomware, elle dépend seulement de l’appartenance et du périmètre : le LLM n’est pas nécessaire.</p>
+  </div>
+  <div class="key"><p><b>En résumé :</b> le LLM assiste l’analyste, il ne le remplace pas.</p></div>
+  <aside>15 secondes, puis questions.</aside>
+</section>
+
+</div>
+<div id="num"></div>
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  const deck = document.getElementById('deck');
+  let i = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+  function show(n) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    document.getElementById('num').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deck.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'n') document.body.classList.toggle('notes');
+  });
+  addEventListener('click', e => show(e.clientX < innerWidth / 3 ? i - 1 : i + 1));
+  addEventListener('resize', fit);
+  fit();
+  show(i);
+</script>
+</body>
+</html>
